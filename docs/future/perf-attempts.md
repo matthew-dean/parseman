@@ -1058,13 +1058,15 @@ Branch `perf/rgate-depth2` @ `ea11cca6`, which contains `perf/precedence-loop`,
 - **What Jess's 2026-12-23 size pass found in the printed artifacts
   ([jess#750](https://github.com/jesscss/jess/pull/750), parseman 0.62.0).** Sharing repeated
   reducers, tokens and sequences in the four Jess grammars cut 227 KB over 34 artifacts (Less
-  `ast.js` 599,145 → 572,325 bytes) at flat instructions per parse. Three costs are in what
-  parseman prints, so a grammar cannot remove them. None has a change behind it yet.
+  `ast.js` 599,145 → 572,325 bytes) at flat instructions per parse. Three costs
+  are left that a grammar cannot remove. None has a change behind it yet.
   - **Specs are not pooled.** Dispatch specs repeat 5,679 bytes in CSS, 9,239 in Less, 9,641 in
     SCSS and 8,888 in `.jess`; trivia specs printed inline per scope repeat 10,386 in Less, 6,538
     in `.jess` and 3,658 in SCSS. A rule or reducer used under two trivia scopes is printed twice.
-  - **Number arrays print one value per line.** About 86 KB of Less `ast.js`. File size only: no
-    parse change is expected, and it was not measured.
+  - **Number arrays end up one value per line in the built files.** 29,138 lines of Less `ast.js`
+    hold one number each, and their line breaks and indentation are about 98 KB. The emitter
+    joins these arrays on one line (`programFields`), so a later build step expands them; which one is
+    not traced. File size only: no parse change is expected, and it was not measured.
   - **A shared literal row is called, not tested inline.** Sharing CSS's hot tokens (`( ) { } , : ;`,
     `routed()`, gaps) took CSS `ast.js` to 357,226 bytes and 129 precompiled functions, but cost 3%
     more instructions and 7% more with the JIT, because large hot rules no longer fitted the assembly
